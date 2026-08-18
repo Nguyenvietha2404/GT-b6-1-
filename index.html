@@ -1,1220 +1,993 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VIỆT HÀ CHINESE - Bài Học Tương Tác</title>
-    <!-- Hanzi Writer library for character stroke animation -->
-    <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
-    <style>
-        :root {
-            --primary: #c0392b;
-            --primary-dark: #962d22;
-            --secondary: #f39c12;
-            --accent: #27ae60;
-            --bg-light: #f8f9fa;
-            --card-bg: #ffffff;
-            --text-dark: #2c3e50;
-            --text-muted: #7f8c8d;
-            --border-color: #e2e8f0;
-            --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-            --radius: 12px;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-light);
-            color: var(--text-dark);
-            line-height: 1.6;
-            padding-bottom: 50px;
-        }
-
-        /* HEADER & LOGO */
-        header {
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            color: white;
-            padding: 20px;
-            text-align: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-
-        .header-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .logo {
-            font-size: 1.8rem;
-            font-weight: 800;
-            letter-spacing: 2px;
-            color: #fff;
-            background: rgba(255,255,255,0.15);
-            padding: 5px 20px;
-            border-radius: 30px;
-            border: 2px solid var(--secondary);
-            text-transform: uppercase;
-        }
-
-        .lesson-info {
-            text-align: center;
-        }
-
-        .lesson-title {
-            font-size: 1.4rem;
-            font-weight: 600;
-        }
-
-        .lesson-topic {
-            font-size: 0.95rem;
-            opacity: 0.9;
-        }
-
-        /* PROGRESS BAR */
-        .progress-container {
-            width: 100%;
-            max-width: 600px;
-            background: rgba(255, 255, 255, 0.2);
-            height: 10px;
-            border-radius: 5px;
-            overflow: hidden;
-            margin-top: 5px;
-        }
-
-        .progress-bar {
-            height: 100%;
-            background: var(--secondary);
-            width: 0%;
-            transition: width 0.3s ease;
-        }
-
-        /* NAVIGATION TABS */
-        nav {
-            background: white;
-            box-shadow: var(--shadow);
-            position: sticky;
-            top: 110px;
-            z-index: 999;
-        }
-
-        .nav-tabs {
-            display: flex;
-            overflow-x: auto;
-            max-width: 1200px;
-            margin: 0 auto;
-            list-style: none;
-            white-space: nowrap;
-            scrollbar-width: thin;
-        }
-
-        .nav-tabs li {
-            flex: 0 0 auto;
-        }
-
-        .nav-tabs button {
-            padding: 12px 18px;
-            border: none;
-            background: none;
-            font-weight: 600;
-            color: var(--text-dark);
-            cursor: pointer;
-            transition: all 0.2s;
-            border-bottom: 3px solid transparent;
-            font-size: 0.95rem;
-        }
-
-        .nav-tabs button:hover, .nav-tabs button.active {
-            color: var(--primary);
-            border-bottom-color: var(--primary);
-            background-color: #fff5f5;
-        }
-
-        /* MAIN CONTAINER */
-        container {
-            display: block;
-            max-width: 1100px;
-            margin: 20px auto;
-            padding: 0 15px;
-        }
-
-        .tab-content {
-            display: none;
-            background: var(--card-bg);
-            padding: 25px;
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            animation: fadeIn 0.3s ease-in-out;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(5px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        h2 {
-            color: var(--primary);
-            border-bottom: 2px solid var(--border-color);
-            padding-bottom: 10px;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        /* VOCABULARY TABLE */
-        .table-responsive {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-        }
-
-        th, td {
-            padding: 12px 15px;
-            text-align: left;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        th {
-            background-color: #f8d7da;
-            color: var(--primary-dark);
-            font-weight: 700;
-        }
-
-        tr:hover {
-            background-color: #f1f1f1;
-            cursor: pointer;
-        }
-
-        .chinese {
-            font-size: 1.3rem;
-            font-weight: bold;
-            color: var(--primary-dark);
-        }
-
-        .pinyin {
-            color: #d35400;
-            font-weight: 500;
-        }
-
-        .btn-audio {
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-size: 1.1rem;
-            color: var(--primary);
-            transition: transform 0.1s;
-        }
-
-        .btn-audio:active {
-            transform: scale(1.2);
-        }
-
-        /* DETAILS MODAL/EXPANDABLE */
-        .vocab-detail-box {
-            background: #fff8f8;
-            border-left: 4px solid var(--primary);
-            padding: 15px;
-            margin-top: 8px;
-            border-radius: 0 var(--radius) var(--radius) 0;
-            display: none;
-        }
-
-        /* DIALOGUE & CONTEXT */
-        .dialogue-controls {
-            margin-bottom: 15px;
-            display: flex;
-            gap: 10px;
-        }
-
-        .btn {
-            padding: 8px 16px;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: background 0.2s;
-        }
-
-        .btn:hover {
-            background: var(--primary-dark);
-        }
-
-        .btn-secondary {
-            background: var(--secondary);
-        }
-
-        .btn-secondary:hover {
-            background: #e67e22;
-        }
-
-        .sentence-card {
-            background: #fdfefe;
-            border: 1px solid var(--border-color);
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 12px;
-        }
-
-        /* GRAMMAR SECTION */
-        .grammar-item {
-            background: #fcfcfc;
-            border: 1px solid var(--border-color);
-            border-left: 5px solid var(--secondary);
-            padding: 20px;
-            margin-bottom: 20px;
-            border-radius: 8px;
-        }
-
-        .grammar-title {
-            font-size: 1.2rem;
-            color: var(--primary-dark);
-            margin-bottom: 8px;
-        }
-
-        .grammar-formula {
-            background: #edf2f7;
-            padding: 8px 12px;
-            border-radius: 5px;
-            font-weight: bold;
-            display: inline-block;
-            margin: 5px 0 10px 0;
-        }
-
-        /* FLASHCARD */
-        .flashcard-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 350px;
-        }
-
-        .flashcard {
-            width: 300px;
-            height: 200px;
-            perspective: 1000px;
-            cursor: pointer;
-        }
-
-        .flashcard-inner {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            text-align: center;
-            transition: transform 0.6s;
-            transform-style: preserve-3d;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
-            border-radius: var(--radius);
-        }
-
-        .flashcard.flipped .flashcard-inner {
-            transform: rotateY(180deg);
-        }
-
-        .flashcard-front, .flashcard-back {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            -webkit-backface-visibility: hidden;
-            backface-visibility: hidden;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            border-radius: var(--radius);
-            padding: 15px;
-            background: white;
-            border: 2px solid var(--primary);
-        }
-
-        .flashcard-back {
-            transform: rotateY(180deg);
-            background: #fff9f9;
-        }
-
-        .flashcard-controls {
-            margin-top: 20px;
-            display: flex;
-            gap: 15px;
-        }
-
-        /* MATCHING GAME */
-        .matching-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        .match-card {
-            padding: 15px;
-            background: white;
-            border: 2px solid var(--border-color);
-            border-radius: 8px;
-            text-align: center;
-            cursor: pointer;
-            font-weight: 600;
-            user-select: none;
-            transition: all 0.2s;
-        }
-
-        .match-card.selected {
-            border-color: var(--secondary);
-            background: #fffdf5;
-        }
-
-        .match-card.matched {
-            border-color: var(--accent);
-            background: #e8f8f0;
-            color: var(--accent);
-            cursor: default;
-            visibility: hidden;
-        }
-
-        /* MEMORY GAME */
-        .memory-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            max-width: 600px;
-            margin: 20px auto;
-        }
-
-        .memory-card {
-            height: 90px;
-            background: var(--primary);
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.1rem;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-            user-select: none;
-            text-align: center;
-            padding: 5px;
-        }
-
-        .memory-card.flipped {
-            background: white;
-            color: var(--text-dark);
-            border: 2px solid var(--primary);
-        }
-
-        .memory-card.matched {
-            background: var(--accent);
-            color: white;
-            cursor: default;
-        }
-
-        /* HANZI WRITING */
-        .writer-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-            justify-content: center;
-            align-items: center;
-            margin-top: 20px;
-        }
-
-        .writer-box {
-            text-align: center;
-            background: #fff;
-            padding: 15px;
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius);
-        }
-
-        .char-target {
-            width: 150px;
-            height: 150px;
-            border: 1px dashed var(--primary);
-            margin: 0 auto 10px auto;
-            background: #fafafa;
-        }
-
-        /* EXERCISES & QUIZ */
-        .quiz-item {
-            margin-bottom: 25px;
-            padding: 15px;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .quiz-option {
-            display: block;
-            margin: 8px 0;
-            padding: 10px;
-            background: #f8f9fa;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-
-        .quiz-option:hover {
-            background: #edf2f7;
-        }
-
-        .quiz-option.correct {
-            background: #d4edda;
-            border-color: #c3e6cb;
-            color: #155724;
-        }
-
-        .quiz-option.incorrect {
-            background: #f8d7da;
-            border-color: #f5c6cb;
-            color: #721c24;
-        }
-
-        /* STATISTICS */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
-        }
-
-        .stat-card {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 8px;
-            text-align: center;
-            border-top: 4px solid var(--primary);
-        }
-
-        .stat-value {
-            font-size: 2rem;
-            font-weight: bold;
-            color: var(--primary);
-        }
-
-        .stat-label {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-
-        @media (max-width: 768px) {
-            .memory-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-            .nav-tabs button {
-                padding: 10px 12px;
-                font-size: 0.85rem;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài Học Tương Tác - Việt Hà Chinese</title>
+  <style>
+    :root {
+      --primary-color: #c62828;
+      --primary-light: #ffebee;
+      --secondary-color: #1565c0;
+      --secondary-light: #e3f2fd;
+      --accent-color: #f57f17;
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --text-color: #2c3e50;
+      --border-radius: 12px;
+      --shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.6;
+      padding-bottom: 50px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #b71c1c, #e53935);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+
+    .brand {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+    }
+
+    .lesson-title {
+      font-size: 1.2rem;
+      opacity: 0.95;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      max-width: 600px;
+      background-color: rgba(255, 255, 255, 0.3);
+      height: 10px;
+      border-radius: 5px;
+      margin: 10px auto 0;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background-color: #4caf50;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    nav {
+      display: flex;
+      overflow-x: auto;
+      background: white;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 85px;
+      z-index: 999;
+      padding: 5px 10px;
+      white-space: nowrap;
+    }
+
+    nav button {
+      background: none;
+      border: none;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #555;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-bottom: 3px solid transparent;
+      border-radius: 4px;
+      margin-right: 5px;
+    }
+
+    nav button.active, nav button:hover {
+      color: var(--primary-color);
+      border-bottom: 3px solid var(--primary-color);
+      background-color: var(--primary-light);
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 20px auto;
+      padding: 0 15px;
+    }
+
+    .tab-content {
+      display: none;
+      background: var(--card-bg);
+      padding: 25px;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      color: var(--primary-color);
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Table Styles */
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background-color: var(--primary-light);
+      color: var(--primary-color);
+      font-weight: 700;
+    }
+
+    tr:hover {
+      background-color: #f8f9fa;
+      cursor: pointer;
+    }
+
+    .hanzi {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #d32f2f;
+    }
+
+    .pinyin {
+      color: #1976d2;
+      font-size: 0.95rem;
+    }
+
+    .btn-audio {
+      background: #e0e0e0;
+      border: none;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+
+    .btn-audio:hover {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    /* Flashcard */
+    .flashcard-container {
+      perspective: 1000px;
+      width: 100%;
+      max-width: 400px;
+      height: 250px;
+      margin: 20px auto;
+    }
+
+    .flashcard {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s;
+      cursor: pointer;
+      border-radius: var(--border-radius);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-front, .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--border-radius);
+      padding: 20px;
+      text-align: center;
+      background: white;
+      border: 2px solid var(--primary-light);
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: #fafafa;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background-color: var(--secondary-color);
+    }
+
+    /* Matching & Memory Games */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .game-card {
+      background: white;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 15px 10px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+
+    .game-card.selected {
+      border-color: var(--secondary-color);
+      background-color: var(--secondary-light);
+    }
+
+    .game-card.matched {
+      background-color: #e8f5e9;
+      border-color: #4caf50;
+      color: #2e7d32;
+      visibility: hidden;
+    }
+
+    .memory-card {
+      height: 100px;
+      background: #1565c0;
+      color: white;
+      font-size: 1.5rem;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .memory-card.revealed {
+      background: white;
+      color: var(--text-color);
+      border: 2px solid var(--secondary-color);
+    }
+
+    /* Canvas Writing */
+    .writing-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    canvas {
+      border: 2px dashed #999;
+      border-radius: 8px;
+      background-color: #fff;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Sentences & Dialogue */
+    .dialogue-item {
+      margin-bottom: 15px;
+      padding: 12px;
+      background-color: #f9f9f9;
+      border-left: 4px solid var(--primary-color);
+      border-radius: 4px;
+    }
+
+    .grammar-box {
+      background-color: #fff8e1;
+      border: 1px solid #ffe082;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    /* Quiz */
+    .quiz-question {
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 1px dashed #ccc;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .quiz-option {
+      padding: 10px 15px;
+      background: #f0f0f0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .quiz-option:hover {
+      background: #e0e0e0;
+    }
+
+    .quiz-option.correct {
+      background: #c8e6c9 !important;
+      color: #2e7d32;
+    }
+
+    .quiz-option.incorrect {
+      background: #ffcdd2 !important;
+      color: #c62828;
+    }
+
+    .stats-card {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .stats-num {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: var(--primary-color);
+    }
+
+    .flex-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+
+    .toggle-btn {
+      margin-bottom: 15px;
+      background: var(--secondary-color);
+    }
+  </style>
 </head>
 <body>
 
-    <header>
-        <div class="header-container">
-            <div class="logo">VIỆT HÀ CHINESE</div>
-            <div class="lesson-info">
-                <div class="lesson-title">BÀI HỌC TỪ VỰNG & GIAO TIẾP CƠ BẢN</div>
-                <div class="lesson-topic">Chủ đề: Hoạt động hàng ngày, Thời gian, Thói quen & Giải trí</div>
-            </div>
-            <div class="progress-container">
-                <div class="progress-bar" id="mainProgressBar"></div>
-            </div>
-        </div>
-    </header>
+  <header>
+    <div class="brand">VIỆT HÀ CHINESE</div>
+    <div class="lesson-title">Bài Học: Hoạt Động Hàng Ngày (日常活动)</div>
+    <div class="progress-bar-container">
+      <div class="progress-bar-fill" id="globalProgress"></div>
+    </div>
+  </header>
 
-    <nav>
-        <ul class="nav-tabs" id="navTabs">
-            <li><button class="active" onclick="switchTab('vocab')">📚 Từ Vựng</button></li>
-            <li><button onclick="switchTab('dialogue')">💬 Mẫu Câu & Ví Dụ</button></li>
-            <li><button onclick="switchTab('grammar')">📖 Ngữ Pháp</button></li>
-            <li><button onclick="switchTab('flashcard')">🃏 Flashcard</button></li>
-            <li><button onclick="switchTab('matching')">🔗 Nối Từ</button></li>
-            <li><button onclick="switchTab('memory')">🧠 Memory Game</button></li>
-            <li><button onclick="switchTab('writing')">✍️ Luyện Viết</button></li>
-            <li><button onclick="switchTab('listening')">🎧 Luyện Nghe</button></li>
-            <li><button onclick="switchTab('quiz')">📝 Bài Tập</button></li>
-            <li><button onclick="switchTab('stats')">📊 Thống Kê</button></li>
+  <nav>
+    <button class="nav-btn active" onclick="switchTab('tu-vung')">📚 Từ Vựng</button>
+    <button class="nav-btn" onclick="switchTab('bai-khoa')">💬 Bài Khóa / Mẫu Câu</button>
+    <button class="nav-btn" onclick="switchTab('ngu-phap')">📖 Ngữ Pháp</button>
+    <button class="nav-btn" onclick="switchTab('luyen-viet')">✍️ Luyện Viết</button>
+    <button class="nav-btn" onclick="switchTab('flashcard')">🃏 Flashcard</button>
+    <button class="nav-btn" onclick="switchTab('noi-tu')">🔗 Nối Từ</button>
+    <button class="nav-btn" onclick="switchTab('memory')">🧠 Memory Game</button>
+    <button class="nav-btn" onclick="switchTab('luyen-nghe')">🎧 Luyện Nghe</button>
+    <button class="nav-btn" onclick="switchTab('bai-tap')">📝 Bài Tập</button>
+    <button class="nav-btn" onclick="switchTab('thong-ke')">📊 Kết Quả</button>
+  </nav>
+
+  <div class="container">
+    
+    <section id="tu-vung" class="tab-content active">
+      <h2>📚 Từ Vựng Hàng Ngày & Bổ Sung</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>Hán tự</th>
+              <th>Pinyin</th>
+              <th>Hán Việt</th>
+              <th>Nghĩa tiếng Việt</th>
+              <th>Ví dụ</th>
+              <th>Phát âm</th>
+            </tr>
+          </thead>
+          <tbody id="vocabTableBody">
+            </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="bai-khoa" class="tab-content">
+      <h2>💬 Mẫu Câu & Hoạt Động Hàng Ngày</h2>
+      <button class="btn toggle-btn" onclick="togglePinyin()">👁 Ẩn/Hiện Pinyin</button>
+      <div id="sentenceList">
+        </div>
+    </section>
+
+    <section id="ngu-phap" class="tab-content">
+      <h2>📖 Ngữ Pháp Trọng Tâm</h2>
+      
+      <div class="grammar-box">
+        <h3>1. Cấu trúc Thời gian + 以后 (yǐhòu) / 以前 (yǐqián)</h3>
+        <p><strong>Công thức:</strong> [Hành động / Thời gian] + 以后 / 以前, [Hành động 2]</p>
+        <p><strong>Cách dùng:</strong> Diễn tả hành động xảy ra Sau khi (以后) hoặc Trước khi (以前) một mốc thời gian/hành động nào đó.</p>
+        <p><strong>Ví dụ:</strong></p>
+        <ul>
+          <li>我<u>起床以后</u>刷牙洗脸。 (Wǒ qǐchuáng yǐhòu shuāyá xǐliǎn - Sau khi thức dậy tôi đánh răng rửa mặt.)</li>
+          <li><u>吃饭以前</u>要洗手。 (Chīfàn yǐqián yào xǐ shǒu - Trước khi ăn cơm phải rửa tay.)</li>
         </ul>
-    </nav>
+      </div>
 
-    <container>
+      <div class="grammar-box">
+        <h3>2. Cấu trúc Liên từ: 或 (huò) / 或者 (huòzhě) vs 还是 (háishì)</h3>
+        <p><strong>Cách dùng:</strong> <code>或 / 或者</code> dùng trong câu trần thuật (lựa chọn cái nào cũng được). <code>还是</code> dùng trong câu hỏi lựa chọn.</p>
+        <p><strong>Ví dụ:</strong></p>
+        <ul>
+          <li>我想喝茶<u>或者</u>咖啡。 (Tôi muốn uống trà hoặc cà phê - Câu trần thuật)</li>
+          <li>你喜欢喝茶<u>还是</u>咖啡？ (Bạn thích uống trà hay cà phê? - Câu hỏi)</li>
+        </ul>
+      </div>
 
-        <!-- 1. TỪ VỰNG -->
-        <div id="vocab" class="tab-content active">
-            <h2>📚 Bảng Từ Vựng Giáo Trình</h2>
-            <p style="margin-bottom: 10px; color: var(--text-muted);">Nhấp vào từng dòng từ vựng để mở rộng thông tin chi tiết và ví dụ bổ sung.</p>
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>STT</th>
-                            <th>汉字</th>
-                            <th>Pinyin</th>
-                            <th>Nghĩa Tiếng Việt</th>
-                            <th>Phát âm</th>
-                        </tr>
-                    </thead>
-                    <tbody id="vocabTableBody">
-                        <!-- Rendered via JS -->
-                    </tbody>
-                </table>
-            </div>
+      <div class="grammar-box">
+        <h3>3. Cấu trúc: …… 的时候 (...de shíhou)</h3>
+        <p><strong>Công thức:</strong> [Hành động / Mốc thời gian] + 的时候, [Hành động 2]</p>
+        <p><strong>Cách dùng:</strong> Diễn tả thời điểm xảy ra hành động (Khi.../Lúc...).</p>
+        <p><strong>Ví dụ:</strong></p>
+        <ul>
+          <li><u>休息的时候</u>我喜欢听音乐。 (Khi nghỉ ngơi tôi thích nghe nhạc.)</li>
+        </ul>
+      </div>
+
+      <div class="grammar-box">
+        <h3>4. Cấu trúc Trình tự: …… 然后 …… (...ránhòu...)</h3>
+        <p><strong>Cách dùng:</strong> Biểu thị hai hành động xảy ra nối tiếp nhau (Sau đó...).</p>
+        <p><strong>Ví dụ:</strong></p>
+        <ul>
+          <li>我起床，<u>然后</u>刷牙洗脸。 (Tôi thức dậy, sau đó đánh răng rửa mặt.)</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="luyen-viet" class="tab-content">
+      <h2>✍️ Luyện Viết Chữ Hán</h2>
+      <div class="writing-area">
+        <p>Chọn từ để luyện viết:</p>
+        <select id="charSelect" onchange="changeChar()" style="padding: 8px; font-size: 1rem; border-radius: 5px;">
+          <option value="起床">起床 (qǐchuáng)</option>
+          <option value="睡觉">睡觉 (shuìjiào)</option>
+          <option value="跑步">跑步 (pǎobù)</option>
+          <option value="洗手">洗手 (xǐ shǒu)</option>
+          <option value="咖啡">咖啡 (kāfēi)</option>
+        </select>
+        <h1 id="currentCharDisplay" style="font-size: 3rem; color: var(--primary-color);">起床</h1>
+        <p>Thực hành tô/viết chữ vào ô bên dưới (Dùng chuột hoặc ngón tay):</p>
+        <canvas id="paintCanvas" width="280" height="280"></canvas>
+        <div>
+          <button class="btn" onclick="clearCanvas()">Xóa vẽ lại</button>
         </div>
+      </div>
+    </section>
 
-        <!-- 2. BÀI KHÓA / MẪU CÂU -->
-        <div id="dialogue" class="tab-content">
-            <h2>💬 Mẫu Câu & Ngữ Cảnh Giao Tiếp</h2>
-            <div class="dialogue-controls">
-                <button class="btn" onclick="togglePinyin(true)">👁 Hiện Pinyin</button>
-                <button class="btn btn-secondary" onclick="togglePinyin(false)">👁 Ẩn Pinyin</button>
-            </div>
-            <div id="dialogueContainer">
-                <!-- Rendered via JS -->
-            </div>
+    <section id="flashcard" class="tab-content">
+      <h2>🃏 Thẻ Từ Vựng (Flashcard)</h2>
+      <div class="flashcard-container">
+        <div class="flashcard" id="card" onclick="flipCard()">
+          <div class="card-front">
+            <h1 class="hanzi" id="cardHanzi" style="font-size: 3.5rem;">起床</h1>
+            <p style="color:#888; margin-top: 10px;">(Nhấp để xem mặt sau)</p>
+          </div>
+          <div class="card-back">
+            <h2 id="cardPinyin" class="pinyin">qǐchuáng</h2>
+            <h3 id="cardMeaning" style="margin: 10px 0;">Thức dậy</h3>
+            <p id="cardExample" style="font-size: 0.9rem; color: #555;">Wǒ měitiān qī diǎn qǐchuáng.</p>
+          </div>
         </div>
+      </div>
+      <div class="controls">
+        <button class="btn" onclick="prevCard()">← Từ trước</button>
+        <button class="btn btn-secondary" onclick="speakCurrentCard()">🔊 Phát âm</button>
+        <button class="btn" onclick="nextCard()">Từ tiếp →</button>
+      </div>
+    </section>
 
-        <!-- 3. NGỮ PHÁP -->
-        <div id="grammar" class="tab-content">
-            <h2>📖 Điểm Ngữ Pháp Bài Học</h2>
-            <div id="grammarContainer">
-                <!-- Rendered via JS -->
-            </div>
+    <section id="noi-tu" class="tab-content">
+      <h2>🔗 Trò Chơi Nối Từ Vựng</h2>
+      <p>Chọn 1 ô chữ Hán và 1 ô Nghĩa tiếng Việt tương ứng:</p>
+      <div id="matchingGame" class="game-grid">
         </div>
+      <div style="margin-top: 15px; font-weight: bold;" id="matchScore">Điểm: 0</div>
+    </section>
 
-        <!-- 4. FLASHCARD -->
-        <div id="flashcard" class="tab-content">
-            <h2>🃏 Ôn Tập Flashcard</h2>
-            <div class="flashcard-container">
-                <div class="flashcard" id="flashcardElement" onclick="flipCard()">
-                    <div class="flashcard-inner">
-                        <div class="flashcard-front">
-                            <span class="chinese" id="fcChinese" style="font-size: 2.5rem;">起居</span>
-                        </div>
-                        <div class="flashcard-back">
-                            <span class="pinyin" id="fcPinyin" style="font-size: 1.2rem;">qǐchuáng</span>
-                            <h3 id="fcMeaning" style="color: var(--primary); margin: 10px 0;">thức dậy</h3>
-                            <p id="fcExample" style="font-size: 0.85rem; color: var(--text-muted);"></p>
-                        </div>
-                    </div>
-                </div>
-                <div class="flashcard-controls">
-                    <button class="btn" onclick="prevCard()">← Từ trước</button>
-                    <button class="btn btn-secondary" onclick="flipCard()">🔄 Lật thẻ</button>
-                    <button class="btn" onclick="nextCard()">Từ tiếp theo →</button>
-                </div>
-                <p style="margin-top: 15px;" id="fcProgress">Thẻ 1 / 20</p>
-            </div>
+    <section id="memory" class="tab-content">
+      <h2>🧠 Trò Chơi Luyện Nhớ (Memory Game)</h2>
+      <p>Lật tìm các cặp thẻ tương ứng (Chữ Hán - Nghĩa):</p>
+      <div id="memoryBoard" class="game-grid" style="grid-template-columns: repeat(4, 1fr);">
         </div>
+      <div style="margin-top: 15px; font-weight: bold;" id="memoryStats">Số cặp hoàn thành: 0/6</div>
+    </section>
 
-        <!-- 5. NỐI TỪ -->
-        <div id="matching" class="tab-content">
-            <h2>🔗 Trò Chơi Nối Từ Với Nghĩa</h2>
-            <p style="margin-bottom: 15px;">Chọn 1 từ Chữ Hán và 1 Nghĩa Tiếng Việt tương ứng:</p>
-            <div class="matching-grid" id="matchingGrid">
-                <!-- Rendered via JS -->
-            </div>
-            <div style="text-align: center; margin-top: 20px;">
-                <button class="btn" onclick="initMatchingGame()">🔄 Chơi lại</button>
-            </div>
+    <section id="luyen-nghe" class="tab-content">
+      <h2>🎧 Luyện Nghe Trực Tuyến</h2>
+      <blockquote style="background: #eee; padding: 10px; margin-bottom: 15px; border-left: 4px solid var(--secondary-color);">
+        <i>Ghi chú: Bài nghe sử dụng công nghệ chuyển giọng nói Web Speech API tích hợp sẵn trong trình duyệt.</i>
+      </blockquote>
+      
+      <div class="quiz-question">
+        <p><strong>Câu 1:</strong> Nghe câu và chọn đáp án đúng:</p>
+        <button class="btn btn-secondary" onclick="speakText('我每天七点起床。')">🔊 Nghe câu hỏi 1</button>
+        <div class="quiz-options" id="listenQ1">
+          <div class="quiz-option" onclick="checkListen(this, true, 'q1')">A. Tôi mỗi ngày 7 giờ thức dậy.</div>
+          <div class="quiz-option" onclick="checkListen(this, false, 'q1')">B. Tôi mỗi ngày 8 giờ đi ngủ.</div>
+          <div class="quiz-option" onclick="checkListen(this, false, 'q1')">C. Tôi 7 giờ đi làm.</div>
         </div>
+      </div>
 
-        <!-- 6. MEMORY GAME -->
-        <div id="memory" class="tab-content">
-            <h2>🧠 Trò Chơi Lật Hình Trí Nhớ</h2>
-            <p>Ghép cặp giữa chữ Hán và Nghĩa tương ứng:</p>
-            <div class="memory-grid" id="memoryGrid">
-                <!-- Rendered via JS -->
-            </div>
-            <div style="text-align: center; margin-top: 15px;">
-                <span>Điểm: <strong id="memoryScore">0</strong> | Lượt: <strong id="memoryMoves">0</strong></span>
-                <br><br>
-                <button class="btn" onclick="initMemoryGame()">🔄 Tải lại trò chơi</button>
-            </div>
+      <div class="quiz-question">
+        <p><strong>Câu 2:</strong> Nghe câu và chọn đáp án đúng:</p>
+        <button class="btn btn-secondary" onclick="speakText('吃饭以前要洗手。')">🔊 Nghe câu hỏi 2</button>
+        <div class="quiz-options" id="listenQ2">
+          <div class="quiz-option" onclick="checkListen(this, false, 'q2')">A. Sau khi ăn cơm phải rửa tay.</div>
+          <div class="quiz-option" onclick="checkListen(this, true, 'q2')">B. Trước khi ăn cơm phải rửa tay.</div>
+          <div class="quiz-option" onclick="checkListen(this, false, 'q2')">C. Trước khi ngủ phải rửa mặt.</div>
         </div>
+      </div>
+    </section>
 
-        <!-- 7. LUYỆN VIẾT -->
-        <div id="writing" class="tab-content">
-            <h2>✍️ Tập Viết Chữ Hán Quan Trọng</h2>
-            <p style="margin-bottom: 15px;">Bấm "Mô phỏng" để xem thứ tự nét hoặc "Luyện tập" để tự vẽ lại chữ Hán:</p>
-            <div class="writer-container" id="writerContainer">
-                <!-- Rendered via JS -->
-            </div>
+    <section id="bai-tap" class="tab-content">
+      <h2>📝 Bài Tập Tổng Hợp</h2>
+      <div id="quizContainer">
         </div>
+      <button class="btn" style="margin-top: 20px; width: 100%;" onclick="submitQuiz()">Nộp Bài Tập</button>
+    </section>
 
-        <!-- 8. LUYỆN NGHE -->
-        <div id="listening" class="tab-content">
-            <h2>🎧 Luyện Nghe (Web Speech API Browser Voice)</h2>
-            <p style="color: var(--text-muted); margin-bottom: 15px;"><i>* Lưu ý: Nội dung phát âm được giả lập trực tiếp qua giọng đọc AI của trình duyệt.</i></p>
-            <div id="listeningContainer">
-                <!-- Rendered via JS -->
-            </div>
+    <section id="thong-ke" class="tab-content">
+      <h2>📊 Thống Kê Tiến Độ Học Tập</h2>
+      <div class="flex-grid">
+        <div class="stats-card">
+          <div>Tổng bài tập / Game</div>
+          <div class="stats-num" id="statTotal">0</div>
         </div>
-
-        <!-- 9. BÀI TẬP TỔNG HỢP -->
-        <div id="quiz" class="tab-content">
-            <h2>📝 Bài Tập Kiểm Tra Tổng Hợp</h2>
-            <div id="quizContainer">
-                <!-- Rendered via JS -->
-            </div>
-            <button class="btn" style="width: 100%; margin-top: 20px;" onclick="checkQuizResults()">Nộp Bảng Bài Tập & Chấm Điểm</button>
+        <div class="stats-card">
+          <div>Đã hoàn thành</div>
+          <div class="stats-num" id="statDone" style="color: #2e7d32;">0</div>
         </div>
-
-        <!-- 10. THỐNG KÊ -->
-        <div id="stats" class="tab-content">
-            <h2>📊 Báo Cáo Kết Quả Học Tập</h2>
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-value" id="statTotalVocab">20</div>
-                    <div class="stat-label">Tổng số từ vựng</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value" id="statQuizDone">0 / 5</div>
-                    <div class="stat-label">Câu bài tập đã làm</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value" id="statQuizCorrect">0</div>
-                    <div class="stat-label">Số câu trả lời đúng</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value" id="statAccuracy">0%</div>
-                    <div class="stat-label">Tỷ lệ chính xác</div>
-                </div>
-            </div>
+        <div class="stats-card">
+          <div>Tỷ lệ chính xác</div>
+          <div class="stats-num" id="statAcc" style="color: #1565c0;">0%</div>
         </div>
+      </div>
+    </section>
 
-    </container>
+  </div>
 
-    <script>
-        // === DỮ LIỆU CHÍNH TRÍCH XUẤT HOÀN TOÀN TỪ FILE WORD ===
-        const vocabularyData = [
-            { id: 1, hanzi: "起床", pinyin: "qǐchuáng", type: "Động từ", meaning: "thức dậy", example: "七点起床 (qī diǎn qǐchuáng - 7 giờ thức dậy)" },
-            { id: 2, hanzi: "睡觉", pinyin: "shuìjiào", type: "Động từ", meaning: "ngủ", example: "前天 / 昨天 / 今天 / 明天 / 后天 睡觉" },
-            { id: 3, hanzi: "以后", pinyin: "yǐhòu", type: "Danh từ thời gian", meaning: "sau khi", example: "Danh từ thời gian + 以前/以后. Ví dụ: 今天下午五点以后我回家吃饭。" },
-            { id: 4, hanzi: "以前", pinyin: "yǐqián", type: "Danh từ thời gian", meaning: "trước khi", example: "回家以前 / xuéxiào kànshū yǐqián" },
-            { id: 5, hanzi: "或", pinyin: "huò", type: "Liên từ", meaning: "hoặc", example: "下午你喝什么？奶茶或咖啡？" },
-            { id: 6, hanzi: "或者", pinyin: "huòzhě", type: "Liên từ", meaning: "hoặc là", example: "Dùng trong câu trần thuật/liệt kê." },
-            { id: 7, hanzi: "和", pinyin: "hé", type: "Liên từ", meaning: "và", example: "我和你 (Tôi và bạn)" },
-            { id: 8, hanzi: "然后", pinyin: "ránhòu", type: "Liên từ", meaning: "sau đó", example: "Làm hành động A rồi sau đó (然后) làm B." },
-            { id: 9, hanzi: "刷牙", pinyin: "shuāyá", type: "Động từ", meaning: "đánh răng", example: "牙刷 (yáshuā): bàn chải đánh răng. Lượng từ: 把/支. 睡觉以前/以后：chuáng hòu, wǒmen yào shuāyá." },
-            { id: 10, hanzi: "洗脸", pinyin: "xǐliǎn", type: "Động từ", meaning: "rửa mặt", example: "起床以后洗脸 (Thức dậy sau đó rửa mặt)." },
-            { id: 11, hanzi: "洗澡", pinyin: "xǐzǎo", type: "Động từ", meaning: "tắm rửa", example: "洗手, 脚, 洗碗, 洗衣服. 洗澡的时候 (Lúc đang tắm)." },
-            { id: 12, hanzi: "跑步", pinyin: "pǎobù", type: "Động từ ly hợp", meaning: "chạy bộ", example: "我跑步一个小时 / 我跑一个小时步. wǒ xǐ bàn gè xiǎo shí zǎo (Tôi tắm nửa tiếng)." },
-            { id: 13, hanzi: "游泳", pinyin: "yóuyǒng", type: "Động từ ly hợp", meaning: "bơi lội", example: "游泳池 (Hồ bơi), 去游泳 (Đi bơi)." },
-            { id: 14, hanzi: "踢足球", pinyin: "tīzúqiú", type: "Cụm động từ", meaning: "đá bóng", example: "我踢了一下午足球. 看足球: 你喜欢看足球吗？电视剧 phim dài tập:《意传》《嬛传》, 短剧 (phim ngắn)." },
-            { id: 15, hanzi: "吃", pinyin: "chī", type: "Động từ", meaning: "ăn", example: "吃一碗饭. 喝奶茶/咖啡/水. 我要一杯奶茶." },
-            { id: 16, hanzi: "上网", pinyin: "shàngwǎng", type: "Động từ", meaning: "lên mạng", example: "苹果手机 (Điện thoại iPhone). 苹果: quả táo." },
-            { id: 17, hanzi: "看", pinyin: "kàn", type: "Động từ", meaning: "xem, nhìn", example: "看书, 看电视, 看朋友." },
-            { id: 18, hanzi: "看信息", pinyin: "kàn xìnxi", type: "Cụm động từ", meaning: "xem tin tức / tin nhắn", example: "上网看信息 (Lên mạng xem tin tức)." },
-            { id: 19, hanzi: "听音乐", pinyin: "tīng yīnyuè", type: "Cụm động từ", meaning: "nghe nhạc", example: "休息的时候, 我喜欢听音乐." },
-            { id: 20, hanzi: "休息", pinyin: "xiūxi", type: "Động từ", meaning: "nghỉ ngơi, nghỉ giải lao", example: "Trong lúc nghỉ ngơi, tôi thích nghe nhạc, xem phim电视剧 hoặc đọc sách 看书." }
-        ];
+  <script>
+    // DỮ LIỆU TỪ FILE WORD
+    const vocabData = [
+      { id:1, hanzi:"起床", pinyin:"qǐchuáng", hv:"KHỞI SÀNG", mean:"Thức dậy", type:"Động từ", ex:"Wǒ měitiān qī diǎn qǐchuáng. (我每天七点起床。)" },
+      { id:2, hanzi:"睡觉", pinyin:"shuìjiào", hv:"THỦY GIÁC", mean:"Ngủ", type:"Động từ", ex:"Wǒ shí yī diǎn shuìjiào. (我十一点睡觉。)" },
+      { id:3, hanzi:"以后", pinyin:"yǐhòu", hv:"DĨ HẬU", mean:"Sau khi", type:"Danh từ/Liên từ", ex:"Jīntiān xiàwǔ wǔ diǎn yǐhòu wǒ huíjiā chīfàn." },
+      { id:4, hanzi:"以前", pinyin:"yǐqián", hv:"DĨ TIỀN", mean:"Trước khi", type:"Danh từ/Liên từ", ex:"Wǒ bā diǎn yǐqián qù shàngxué." },
+      { id:5, hanzi:"或", pinyin:"huò", hv:"HOẶC", mean:"Hoặc", type:"Liên từ", ex:"Nǐ hē shénme? Nǎichá huò kāfēi." },
+      { id:6, hanzi:"或者", pinyin:"huòzhě", hv:"HOẶC GIẢ", mean:"Hoặc là", type:"Liên từ", ex:"Wǒ xiǎng hē chá huòzhě kāfēi." },
+      { id:7, hanzi:"和", pinyin:"hé", hv:"HÒA", mean:"Và", type:"Liên từ", ex:"Wǒ hé tā shì péngyou." },
+      { id:8, hanzi:"然后", pinyin:"ránhòu", hv:"NHIÊN HẬU", mean:"Sau đó", type:"Liên từ", ex:"Wǒ qǐchuáng, ránhòu shuāyá xǐliǎn." },
+      { id:9, hanzi:"刷牙", pinyin:"shuāyá", hv:"SOÁT NHA", mean:"Đánh răng", type:"Động từ", ex:"Wǒ měitiān zǎoshang shuāyá." },
+      { id:10, hanzi:"牙刷", pinyin:"yáshuā", hv:"NHA SOÁT", mean:"Bàn chải đánh răng", type:"Danh từ", ex:"Zhè shì wǒ de yáshuā." },
+      { id:11, hanzi:"洗脸", pinyin:"xǐliǎn", hv:"TỂ LIỄM", mean:"Rửa mặt", type:"Động từ", ex:"Wǒ qǐchuáng yǐhòu xǐliǎn." },
+      { id:12, hanzi:"洗澡", pinyin:"xǐzǎo", hv:"TỂ TẢO", mean:"Tắm rửa", type:"Động từ", ex:"Wǒ wǎnshang xǐzǎo." },
+      { id:13, hanzi:"跑步", pinyin:"pǎobù", hv:"BẢO BỘ", mean:"Chạy bộ", type:"Động từ", ex:"Wǒ měitiān pǎobù yī gè xiǎoshí." },
+      { id:14, hanzi:"游泳", pinyin:"yóuyǒng", hv:"DU VỤNG", mean:"Bơi lội", type:"Động từ", ex:"Wǒ xǐhuān yóuyǒng." },
+      { id:15, hanzi:"踢足球", pinyin:"tī zúqiú", hv:"THÍCH TÚC CẦU", mean:"Đá bóng", type:"Cụm đt", ex:"Wǒ tīle yī xiàwǔ zúqiú." },
+      { id:16, hanzi:"看", pinyin:"kàn", hv:"KHÁN", mean:"Xem, nhìn", type:"Động từ", ex:"Wǒ zài kànshū." },
+      { id:17, hanzi:"吃", pinyin:"chī", hv:"XÍ", mean:"Ăn", type:"Động từ", ex:"Wǒ chī yī wǎn mǐfàn." },
+      { id:18, hanzi:"上网", pinyin:"shàngwǎng", hv:"THƯỢNG VÕNG", mean:"Lên mạng", type:"Động từ", ex:"Wǒ xǐhuān shàngwǎng kàn xīnwén." },
+      { id:19, hanzi:"看信息", pinyin:"kàn xìnxī", hv:"KHÁN TIN TỨC", mean:"Xem tin tức", type:"Cụm đt", ex:"Tā zài kàn xìnxī." },
+      { id:20, hanzi:"听音乐", pinyin:"tīng yīnyuè", hv:"THANH ÂM NHẠC", mean:"Nghe nhạc", type:"Cụm đt", ex:"Wǒ xǐhuān tīng yīnyuè." },
+      { id:21, hanzi:"休息", pinyin:"xiūxi", hv:"TU TẤT", mean:"Nghỉ ngơi", type:"Động từ", ex:"Wǒ xiǎng xiūxi yīxià." },
+      { id:22, hanzi:"回家", pinyin:"huíjiā", hv:"HỒI GIA", mean:"Về nhà", type:"Động từ", ex:"Wǒ xiàwǔ wǔ diǎn huíjiā." },
+      { id:23, hanzi:"早饭", pinyin:"zǎofàn", hv:"TẢO PHẠN", mean:"Bữa sáng", type:"Danh từ", ex:"Wǒ zǎoshang chī zǎofàn." },
+      { id:24, hanzi:"午饭", pinyin:"wǔfàn", hv:"NGỌ PHẠN", mean:"Bữa trưa", type:"Danh từ", ex:"Wǒ zhōngwǔ chī wǔfàn." },
+      { id:25, hanzi:"晚饭", pinyin:"wǎnfàn", hv:"VÃN PHẠN", mean:"Bữa tối", type:"Danh từ", ex:"Wǒ wǎnshang chī wǎnfàn." },
+      { id:26, hanzi:"小时", pinyin:"xiǎoshí", hv:"TIỂU THỜI", mean:"Giờ (thời gian)", type:"Danh từ", ex:"Wǒ pǎobù yī gè xiǎoshí." },
+      { id:27, hanzi:"洗手", pinyin:"xǐ shǒu", hv:"TỂ THỦ", mean:"Rửa tay", type:"Động từ", ex:"Qǐng nǐ xiān xǐ shǒu." },
+      { id:28, hanzi:"洗脚", pinyin:"xǐ jiǎo", hv:"TỂ CƯỚC", mean:"Rửa chân", type:"Động từ", ex:"Wǒ wǎnshang xǐ jiǎo." },
+      { id:29, hanzi:"洗碗", pinyin:"xǐ wǎn", hv:"TỂ OẢN", mean:"Rửa bát", type:"Động từ", ex:"Tā zài chúfáng xǐ wǎn." },
+      { id:30, hanzi:"洗衣服", pinyin:"xǐ yīfu", hv:"TỂ Y PHỤC", mean:"Giặt quần áo", type:"Cụm đt", ex:"Wǒ měitiān xǐ yīfu." },
+      { id:31, hanzi:"手机", pinyin:"shǒujī", hv:"THỦ CƠ", mean:"Điện thoại", type:"Danh từ", ex:"Zhè shì wǒ de shǒujī." },
+      { id:32, hanzi:"苹果", pinyin:"píngguǒ", hv:"BÌNH QUẢ", mean:"Quả táo", type:"Danh từ", ex:"Wǒ xǐhuān chī píngguǒ." },
+      { id:33, hanzi:"电视剧", pinyin:"diànshìjù", hv:"ĐIỆN THỊ KỊCH", mean:"Phim truyền hình", type:"Danh từ", ex:"Wǒ xǐhuān kàn diànshìjù." },
+      { id:34, hanzi:"奶茶", pinyin:"nǎichá", hv:"NÃI TRÀ", mean:"Trà sữa", type:"Danh từ", ex:"Wǒ xiǎng hē nǎichá." },
+      { id:35, hanzi:"咖啡", pinyin:"kāfēi", hv:"CA PHÊ", mean:"Cà phê", type:"Danh từ", ex:"Tā xǐhuān hē kāfēi." }
+    ];
 
-        const dialogueData = [
-            { chinese: "今天下午五点以后我回家吃饭。", pinyin: "Jīntiān xiàwǔ wǔ diǎn yǐhòu wǒ huí jiā chīfàn.", vietnamese: "Hôm nay sau 5 giờ chiều tôi về nhà ăn cơm." },
-            { chinese: "下午你喝什么？奶茶或咖啡？", pinyin: "Xiàwǔ nǐ hē shénme? Nǎichá huò kāfēi?", vietnamese: "Buổi chiều bạn uống gì? Trà sữa hoặc cà phê?" },
-            { chinese: "睡觉以前，我们要刷牙。", pinyin: "Shuìjiào yǐqián, wǒmen yào shuāyá.", vietnamese: "Trước khi đi ngủ, chúng ta phải đánh răng." },
-            { chinese: "我跑步一个小时 / 我跑一个小时步。", pinyin: "Wǒ pǎobù yí gè xiǎoshí / Wǒ pǎo yí gè xiǎoshí bù.", vietnamese: "Tôi chạy bộ một tiếng đồng hồ." },
-            { chinese: "我踢了一下午足球。", pinyin: "Wǒ tī le yí xiàwǔ zúqiú.", vietnamese: "Tôi đã đá bóng suốt cả buổi chiều." },
-            { chinese: "你喜欢看足球吗？", pinyin: "Nǐ xǐhuan kàn zúqiú ma?", vietnamese: "Bạn có thích xem đá bóng không?" },
-            { chinese: "我要一杯奶茶。", pinyin: "Wǒ yào yì bēi nǎichá.", vietnamese: "Tôi muốn một cốc trà sữa." },
-            { chinese: "Trong lúc nghỉ ngơi (休息的时候), tôi thích nghe nhạc (听音乐), xem phim (看电视剧) hoặc đọc sách (看书)。", pinyin: "Xiūxi de shíhou, wǒ xǐhuan tīng yīnyuè, kàn diànshìjù huòzhě kànshū.", vietnamese: "Lúc nghỉ ngơi, tôi thích nghe nhạc, xem phim truyền hình hoặc đọc sách." }
-        ];
+    const sentenceData = [
+      { hz:"你每天几点起床？", py:"Nǐ měitiān jǐ diǎn qǐchuáng?", vi:"Mỗi ngày bạn mấy giờ thức dậy?" },
+      { hz:"我每天七点起床。", py:"Wǒ měitiān qī diǎn qǐchuáng.", vi:"Tôi mỗi ngày 7 giờ thức dậy." },
+      { hz:"你几点睡觉？", py:"Nǐ jǐ diǎn shuìjiào?", vi:"Bạn mấy giờ đi ngủ?" },
+      { hz:"我十一点睡觉。", py:"Wǒ shí yī diǎn shuìjiào.", vi:"Tôi 11 giờ đi ngủ." },
+      { hz:"我起床以后刷牙洗脸。", py:"Wǒ qǐchuáng yǐhòu shuāyá xǐliǎn.", vi:"Tôi sau khi thức dậy thì đánh răng rửa mặt." },
+      { hz:"你想喝什么？奶茶或咖啡？", py:"Nǐ xiǎng hē shénme? Nǎichá huò kāfēi?", vi:"Bạn muốn uống gì? Trà sữa hay cà phê?" },
+      { hz:"我想喝茶或者咖啡。", py:"Wǒ xiǎng hē chá huòzhě kāfēi.", vi:"Tôi muốn uống trà hoặc cà phê." },
+      { hz:"吃饭以前要洗手。", py:"Chīfàn yǐqián yào xǐ shǒu.", vi:"Trước khi ăn cơm phải rửa tay." },
+      { hz:"我吃早饭的时候，喜欢听音乐。", py:"Wǒ chī zǎofàn de shíhou, xǐhuān tīng yīnyuè.", vi:"Khi tôi ăn sáng, thích nghe nhạc." }
+    ];
 
-        const grammarData = [
-            {
-                title: "1. Cấu trúc thời gian với 以前 (yǐqián) / 以后 (yǐhòu)",
-                formula: "Danh từ thời gian / Cụm hành động + 以前 / 以后",
-                usage: "Dùng để diễn tả thời điểm 'trước khi' hoặc 'sau khi' làm một việc gì đó.",
-                explanation: "Đặt 以前/以后 đằng sau mốc thời gian hoặc động từ.",
-                example: "今天下午五点以后我回家吃饭。(Sau 5 giờ chiều hôm nay tôi về nhà ăn cơm).",
-                pinyin: "Jīntiān xiàwǔ wǔ diǎn yǐhòu wǒ huí jiā chīfàn.",
-                note: "Chú ý thứ tự ngược lại so với tiếng Việt."
-            },
-            {
-                title: "2. Phân biệt Liên từ lựa chọn: 或 (huò) / 或者 (huòzhě)",
-                formula: "A + 或 / 或者 + B",
-                usage: "Dùng để nói 'hoặc/hoặc là' lựa chọn giữa các phương án.",
-                explanation: "'或' hoặc '或者' thường dùng trong câu trần thuật hoặc câu hỏi lựa chọn nhẹ nhàng.",
-                example: "下午你喝什么？奶茶或咖啡？",
-                pinyin: "Xiàwǔ nǐ hē shénme? Nǎichá huò kāfēi?",
-                note: "奶茶 (Trà sữa), 咖啡 (Cà phê)."
-            },
-            {
-                title: "3. Kết cấu Động từ ly hợp chỉ thời lượng (跑步, 洗澡)",
-                formula: "Động từ + Thời lượng + Tân ngữ OR Động ly hợp + Thời lượng",
-                usage: "Biểu thị khoảng thời gian thực hiện hành động ly hợp.",
-                explanation: "Có thể lặp lại động từ hoặc chèn mốc thời lượng vào giữa.",
-                example: "我跑步一个小时 / 我跑一个小时步。 Tôi xǐ bàn gè xiǎo shí zǎo.",
-                pinyin: "Wǒ pǎobù yí gè xiǎoshí / Wǒ pǎo yí gè xiǎoshí bù.",
-                note: "Một số động từ ly hợp trong bài: 跑步, 洗澡, 刷牙, 游泳, 上网."
-            }
-        ];
+    const quizQuestions = [
+      { q: "Từ '起床' có nghĩa là gì?", options: ["Ngủ", "Thức dậy", "Rửa mặt", "Ăn sáng"], ans: 1 },
+      { q: "Chọn từ điền vào chỗ trống: 吃饭_____要洗手。(Trước khi ăn cơm phải rửa tay)", options: ["以后", "以前", "的时候", "然后"], ans: 1 },
+      { q: "Từ '咖啡' nghĩa là gì?", options: ["Trà sữa", "Cà phê", "Trà", "Nước"], ans: 1 },
+      { q: "Dịch câu: '我想喝茶或者咖啡。'", options: ["Tôi thích uống trà sữa.", "Tôi muốn uống trà hoặc cà phê.", "Bạn muốn uống trà hay cà phê?", "Tôi không uống cà phê."], ans: 1 },
+      { q: "Từ '刷牙' nghĩa là gì?", options: ["Rửa mặt", "Rửa tay", "Đánh răng", "Tắm"], ans: 2 }
+    ];
 
-        const quizData = [
-            {
-                q: "1. Cụm từ 'thức dậy' trong tiếng Trung là gì?",
-                options: ["A. 睡觉 (shuìjiào)", "B. 起床 (qǐchuáng)", "C. 洗脸 (xǐliǎn)", "D. 跑步 (pǎobù)"],
-                correct: 1,
-                explain: "起床 (qǐchuáng) có nghĩa là thức dậy."
-            },
-            {
-                q: "2. Điền từ vào chỗ trống: '今天下午五点___我回家吃饭。' (Sau 5 giờ chiều...)",
-                options: ["A. 以前", "B. 以后", "C. 然后", "D. 和"],
-                correct: 1,
-                explain: "以后 (yǐhòu) có nghĩa là 'sau khi / sau'."
-            },
-            {
-                q: "3. Từ nào sau đây có nghĩa là 'trà sữa'?",
-                options: ["A. 咖啡", "B. 奶茶", "C. 苹果", "D. 足球"],
-                correct: 1,
-                explain: "奶茶 (nǎichá) là trà sữa."
-            },
-            {
-                q: "4. Cách diễn đạt đúng cho câu 'Tôi chạy bộ một tiếng' là gì?",
-                options: ["A. 我跑步一个小时", "B. 我跑一个小时步", "C. Cả A và B đều đúng", "D. 我一个小时跑步"],
-                correct: 2,
-                explain: "Động từ ly hợp 跑步 có thể nói '跑步 + thời gian' hoặc '跑 + thời gian + 步'."
-            },
-            {
-                q: "5. '刷牙' có nghĩa là gì?",
-                options: ["A. Rửa mặt", "B. Đánh răng", "C. Tắm rửa", "D. Nghe nhạc"],
-                correct: 1,
-                explain: "刷牙 (shuāyá) nghĩa là đánh răng."
-            }
-        ];
+    // GLOBAL VARIABLES
+    let currentFlashIndex = 0;
+    let pinyinVisible = true;
+    let globalStats = { total: quizQuestions.length + 2, done: 0, correct: 0 };
 
-        const keyHanzi = ["床", "睡", "跑", "游", "踢", "吃"];
+    // SYSTEM INIT
+    window.onload = function() {
+      renderVocabTable();
+      renderSentences();
+      initCanvas();
+      loadFlashcard(0);
+      initMatchingGame();
+      initMemoryGame();
+      renderQuiz();
+    };
 
-        // === KÍCH HOẠT VÀ XỬ LÝ GIAO DIỆN ===
-        let currentFlashcardIndex = 0;
-        let showPinyinFlag = true;
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      event.target.classList.add('active');
+    }
 
-        window.onload = function() {
-            renderVocabTable();
-            renderDialogue();
-            renderGrammar();
-            renderFlashcard();
-            initMatchingGame();
-            initMemoryGame();
-            renderWriting();
-            renderListening();
-            renderQuiz();
-            updateStats();
-        };
+    // TTS FUNCTION
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.lang = 'zh-CN';
+        window.speechSynthesis.speak(msg);
+      } else {
+        alert("Trình duyệt của bạn không hỗ trợ Web Speech API.");
+      }
+    }
 
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.nav-tabs button').forEach(el => el.classList.remove('active'));
-            
-            document.getElementById(tabId).classList.add('active');
-            event.currentTarget.classList.add('active');
+    // 1. RENDER VOCABULARY
+    function renderVocabTable() {
+      const tbody = document.getElementById('vocabTableBody');
+      tbody.innerHTML = vocabData.map(v => `
+        <tr>
+          <td>${v.id}</td>
+          <td class="hanzi">${v.hanzi}</td>
+          <td class="pinyin">${v.pinyin}</td>
+          <td>${v.hv}</td>
+          <td><b>${v.mean}</b></td>
+          <td style="font-size:0.9rem;">${v.ex}</td>
+          <td><button class="btn-audio" onclick="speakText('${v.hanzi}')">🔊</button></td>
+        </tr>
+      `).join('');
+    }
+
+    // 2. RENDER SENTENCES
+    function renderSentences() {
+      const container = document.getElementById('sentenceList');
+      container.innerHTML = sentenceData.map(s => `
+        <div class="dialogue-item">
+          <div class="hanzi">${s.hz} <button class="btn-audio" onclick="speakText('${s.hz}')">🔊</button></div>
+          <div class="pinyin pinyin-text">${s.py}</div>
+          <div style="color: #444;">${s.vi}</div>
+        </div>
+      `).join('');
+    }
+
+    function togglePinyin() {
+      pinyinVisible = !pinyinVisible;
+      document.querySelectorAll('.pinyin-text').forEach(el => {
+        el.style.display = pinyinVisible ? 'block' : 'none';
+      });
+    }
+
+    // 4. CANVAS WRITING
+    let canvas, ctx, isDrawing = false;
+    function initCanvas() {
+      canvas = document.getElementById('paintCanvas');
+      ctx = canvas.getContext('2d');
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#c62828';
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', draw);
+      canvas.addEventListener('mouseup', stopDraw);
+
+      canvas.addEventListener('touchstart', startDraw);
+      canvas.addEventListener('touchmove', draw);
+      canvas.addEventListener('touchend', stopDraw);
+    }
+
+    function startDraw(e) {
+      isDrawing = true;
+      ctx.beginPath();
+      const pos = getPos(e);
+      ctx.moveTo(pos.x, pos.y);
+    }
+
+    function draw(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function stopDraw() { isDrawing = false; }
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function clearCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function changeChar() {
+      const val = document.getElementById('charSelect').value;
+      document.getElementById('currentCharDisplay').innerText = val;
+      clearCanvas();
+    }
+
+    // 5. FLASHCARD
+    function loadFlashcard(index) {
+      const item = vocabData[index];
+      document.getElementById('cardHanzi').innerText = item.hanzi;
+      document.getElementById('cardPinyin').innerText = item.pinyin;
+      document.getElementById('cardMeaning').innerText = item.mean;
+      document.getElementById('cardExample').innerText = item.ex;
+      document.getElementById('card').classList.remove('flipped');
+    }
+
+    function flipCard() {
+      document.getElementById('card').classList.toggle('flipped');
+    }
+
+    function nextCard() {
+      currentFlashIndex = (currentFlashIndex + 1) % vocabData.length;
+      loadFlashcard(currentFlashIndex);
+    }
+
+    function prevCard() {
+      currentFlashIndex = (currentFlashIndex - 1 + vocabData.length) % vocabData.length;
+      loadFlashcard(currentFlashIndex);
+    }
+
+    function speakCurrentCard() {
+      speakText(vocabData[currentFlashIndex].hanzi);
+    }
+
+    // 6. MATCHING GAME
+    let selectedMatchCard = null;
+    let matchScore = 0;
+    function initMatchingGame() {
+      const container = document.getElementById('matchingGame');
+      const sample = vocabData.slice(0, 6);
+      let items = [];
+      sample.forEach(s => {
+        items.push({ id: s.id, text: s.hanzi, type: 'hz' });
+        items.push({ id: s.id, text: s.mean, type: 'vi' });
+      });
+      items.sort(() => Math.random() - 0.5);
+
+      container.innerHTML = items.map(it => `
+        <div class="game-card" data-id="${it.id}" onclick="handleMatchClick(this)">${it.text}</div>
+      `).join('');
+    }
+
+    function handleMatchClick(el) {
+      if (el.classList.contains('matched')) return;
+
+      if (!selectedMatchCard) {
+        selectedMatchCard = el;
+        el.classList.add('selected');
+      } else if (selectedMatchCard === el) {
+        el.classList.remove('selected');
+        selectedMatchCard = null;
+      } else {
+        if (selectedMatchCard.dataset.id === el.dataset.id) {
+          selectedMatchCard.classList.add('matched');
+          el.classList.add('matched');
+          matchScore += 10;
+          document.getElementById('matchScore').innerText = "Điểm: " + matchScore;
+        } else {
+          selectedMatchCard.classList.remove('selected');
         }
+        selectedMatchCard = null;
+      }
+    }
 
-        // 1. RENDER VOCAB
-        function renderVocabTable() {
-            const tbody = document.getElementById('vocabTableBody');
-            tbody.innerHTML = '';
-            vocabularyData.forEach((item) => {
-                const tr = document.createElement('tr');
-                tr.onclick = () => toggleVocabDetail(item.id);
-                tr.innerHTML = `
-                    <td>${item.id}</td>
-                    <td class="chinese">${item.hanzi}</td>
-                    <td class="pinyin">${item.pinyin}</td>
-                    <td><b>${item.meaning}</b></td>
-                    <td><button class="btn-audio" onclick="event.stopPropagation(); speakText('${item.hanzi}')">🔊</button></td>
-                `;
-                
-                const detailTr = document.createElement('tr');
-                detailTr.id = `vocab-detail-${item.id}`;
-                detailTr.style.display = 'none';
-                detailTr.innerHTML = `
-                    <td colspan="5" style="background:#fffcfc; padding:10px 20px;">
-                        <div class="vocab-detail-box" style="display:block;">
-                            <p><b>Từ loại:</b> ${item.type}</p>
-                            <p><b>Ví dụ & Mở rộng trong bài:</b> ${item.example}</p>
-                        </div>
-                    </td>
-                `;
-                
-                tbody.appendChild(tr);
-                tbody.appendChild(detailTr);
-            });
+    // 7. MEMORY GAME
+    let memoryFlipped = [];
+    let memoryMatched = 0;
+    function initMemoryGame() {
+      const board = document.getElementById('memoryBoard');
+      const sample = vocabData.slice(6, 12);
+      let cards = [];
+      sample.forEach(s => {
+        cards.push({ id: s.id, text: s.hanzi });
+        cards.push({ id: s.id, text: s.mean });
+      });
+      cards.sort(() => Math.random() - 0.5);
+
+      board.innerHTML = cards.map((c, i) => `
+        <div class="memory-card" data-id="${c.id}" data-text="${c.text}" onclick="flipMemoryCard(this)">?</div>
+      `).join('');
+    }
+
+    function flipMemoryCard(el) {
+      if (memoryFlipped.length < 2 && !el.classList.contains('revealed')) {
+        el.classList.add('revealed');
+        el.innerText = el.dataset.text;
+        memoryFlipped.push(el);
+
+        if (memoryFlipped.length === 2) {
+          setTimeout(checkMemoryMatch, 800);
         }
+      }
+    }
 
-        function toggleVocabDetail(id) {
-            const el = document.getElementById(`vocab-detail-${id}`);
-            el.style.display = el.style.display === 'none' ? 'table-row' : 'none';
+    function checkMemoryMatch() {
+      const [c1, c2] = memoryFlipped;
+      if (c1.dataset.id === c2.dataset.id) {
+        memoryMatched++;
+        document.getElementById('memoryStats').innerText = `Số cặp hoàn thành: ${memoryMatched}/6`;
+      } else {
+        c1.classList.remove('revealed');
+        c1.innerText = '?';
+        c2.classList.remove('revealed');
+        c2.innerText = '?';
+      }
+      memoryFlipped = [];
+    }
+
+    // 8. LISTENING QUIZ CHECK
+    function checkListen(el, isCorrect, q) {
+      const options = el.parentElement.children;
+      for (let opt of options) opt.style.pointerEvents = 'none';
+      if (isCorrect) {
+        el.classList.add('correct');
+        globalStats.correct++;
+      } else {
+        el.classList.add('incorrect');
+      }
+      globalStats.done++;
+      updateStats();
+    }
+
+    // 9. QUIZ
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = quizQuestions.map((q, idx) => `
+        <div class="quiz-question">
+          <p><strong>Câu ${idx + 1}:</strong> ${q.q}</p>
+          <div class="quiz-options">
+            ${q.options.map((opt, i) => `
+              <div class="quiz-option" onclick="selectQuizOption(${idx}, ${i}, this)">${opt}</div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    let userQuizAnswers = {};
+    function selectQuizOption(qIdx, optIdx, el) {
+      const parent = el.parentElement;
+      Array.from(parent.children).forEach(c => c.style.background = '#f0f0f0');
+      el.style.background = '#bbdefb';
+      userQuizAnswers[qIdx] = optIdx;
+    }
+
+    function submitQuiz() {
+      let correct = 0;
+      quizQuestions.forEach((q, idx) => {
+        const parent = document.getElementById('quizContainer').children[idx].querySelector('.quiz-options');
+        const selected = userQuizAnswers[idx];
+        if (selected !== undefined) {
+          if (selected === q.ans) {
+            correct++;
+            parent.children[selected].classList.add('correct');
+          } else {
+            parent.children[selected].classList.add('incorrect');
+            parent.children[q.ans].classList.add('correct');
+          }
         }
+      });
+      alert(`Bạn đã trả lời đúng ${correct}/${quizQuestions.length} câu hỏi bài tập!`);
+      globalStats.done += quizQuestions.length;
+      globalStats.correct += correct;
+      updateStats();
+    }
 
-        // 2. RENDER DIALOGUE
-        function renderDialogue() {
-            const container = document.getElementById('dialogueContainer');
-            container.innerHTML = '';
-            dialogueData.forEach((item) => {
-                const card = document.createElement('div');
-                card.className = 'sentence-card';
-                card.innerHTML = `
-                    <p class="chinese" style="font-size:1.2rem;">${item.chinese} <button class="btn-audio" onclick="speakText('${item.chinese}')">🔊</button></p>
-                    <p class="pinyin dialogue-pinyin" style="display:${showPinyinFlag ? 'block' : 'none'};">${item.pinyin}</p>
-                    <p style="color:var(--text-muted); font-size:0.95rem;">${item.vietnamese}</p>
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        function togglePinyin(show) {
-            showPinyinFlag = show;
-            document.querySelectorAll('.dialogue-pinyin').forEach(el => {
-                el.style.display = show ? 'block' : 'none';
-            });
-        }
-
-        // 3. RENDER GRAMMAR
-        function renderGrammar() {
-            const container = document.getElementById('grammarContainer');
-            container.innerHTML = '';
-            grammarData.forEach((item) => {
-                const div = document.createElement('div');
-                div.className = 'grammar-item';
-                div.innerHTML = `
-                    <div class="grammar-title">${item.title}</div>
-                    <div class="grammar-formula">Công thức: ${item.formula}</div>
-                    <p><b>Giải thích:</b> ${item.explanation}</p>
-                    <p style="margin-top:8px;"><b>Ví dụ tiếng Trung:</b> <span class="chinese">${item.example}</span></p>
-                    <p class="pinyin">${item.pinyin}</p>
-                    <p><b>Lưu ý:</b> ${item.note}</p>
-                `;
-                container.appendChild(div);
-            });
-        }
-
-        // 4. FLASHCARD
-        function renderFlashcard() {
-            const item = vocabularyData[currentFlashcardIndex];
-            document.getElementById('fcChinese').innerText = item.hanzi;
-            document.getElementById('fcPinyin').innerText = item.pinyin;
-            document.getElementById('fcMeaning').innerText = item.meaning;
-            document.getElementById('fcExample').innerText = item.example;
-            document.getElementById('fcProgress').innerText = `Thẻ ${currentFlashcardIndex + 1} / ${vocabularyData.length}`;
-            document.getElementById('flashcardElement').classList.remove('flipped');
-        }
-
-        function flipCard() {
-            document.getElementById('flashcardElement').classList.toggle('flipped');
-        }
-
-        function prevCard() {
-            if (currentFlashcardIndex > 0) {
-                currentFlashcardIndex--;
-                renderFlashcard();
-            }
-        }
-
-        function nextCard() {
-            if (currentFlashcardIndex < vocabularyData.length - 1) {
-                currentFlashcardIndex++;
-                renderFlashcard();
-            }
-        }
-
-        // 5. MATCHING GAME
-        let selectedMatchHanzi = null;
-        let selectedMatchMeaning = null;
-
-        function initMatchingGame() {
-            const container = document.getElementById('matchingGrid');
-            container.innerHTML = '';
-            
-            // Lấy 6 từ ngẫu nhiên
-            const shuffled = [...vocabularyData].sort(() => 0.5 - Math.random()).slice(0, 6);
-            const hanziList = shuffled.map(i => ({ id: i.id, text: i.hanzi, type: 'hanzi' }));
-            const meaningList = shuffled.map(i => ({ id: i.id, text: i.meaning, type: 'meaning' })).sort(() => 0.5 - Math.random());
-
-            hanziList.forEach(item => {
-                const card = createMatchCard(item);
-                container.appendChild(card);
-            });
-
-            meaningList.forEach(item => {
-                const card = createMatchCard(item);
-                container.appendChild(card);
-            });
-        }
-
-        function createMatchCard(item) {
-            const div = document.createElement('div');
-            div.className = 'match-card';
-            div.innerText = item.text;
-            div.dataset.id = item.id;
-            div.dataset.type = item.type;
-            div.onclick = () => handleMatchSelect(div, item);
-            return div;
-        }
-
-        function handleMatchSelect(element, item) {
-            if (element.classList.contains('matched')) return;
-
-            if (item.type === 'hanzi') {
-                document.querySelectorAll('.match-card[data-type="hanzi"]').forEach(e => e.classList.remove('selected'));
-                element.classList.add('selected');
-                selectedMatchHanzi = { el: element, id: item.id };
-            } else {
-                document.querySelectorAll('.match-card[data-type="meaning"]').forEach(e => e.classList.remove('selected'));
-                element.classList.add('selected');
-                selectedMatchMeaning = { el: element, id: item.id };
-            }
-
-            if (selectedMatchHanzi && selectedMatchMeaning) {
-                if (selectedMatchHanzi.id === selectedMatchMeaning.id) {
-                    selectedMatchHanzi.el.classList.add('matched');
-                    selectedMatchMeaning.el.classList.add('matched');
-                    selectedMatchHanzi = null;
-                    selectedMatchMeaning = null;
-                } else {
-                    setTimeout(() => {
-                        selectedMatchHanzi.el.classList.remove('selected');
-                        selectedMatchMeaning.el.classList.remove('selected');
-                        selectedMatchHanzi = null;
-                        selectedMatchMeaning = null;
-                    }, 500);
-                }
-            }
-        }
-
-        // 6. MEMORY GAME
-        let memoryCards = [];
-        let flippedMemoryCards = [];
-        let memoryMoves = 0;
-        let memoryScore = 0;
-
-        function initMemoryGame() {
-            const container = document.getElementById('memoryGrid');
-            container.innerHTML = '';
-            memoryMoves = 0;
-            memoryScore = 0;
-            document.getElementById('memoryMoves').innerText = memoryMoves;
-            document.getElementById('memoryScore').innerText = memoryScore;
-
-            const selected = [...vocabularyData].sort(() => 0.5 - Math.random()).slice(0, 4);
-            let deck = [];
-            selected.forEach(item => {
-                deck.push({ id: item.id, text: item.hanzi });
-                deck.push({ id: item.id, text: item.meaning });
-            });
-            deck.sort(() => 0.5 - Math.random());
-
-            deck.forEach((item, index) => {
-                const card = document.createElement('div');
-                card.className = 'memory-card';
-                card.dataset.id = item.id;
-                card.dataset.index = index;
-                card.innerText = '?';
-                card.onclick = () => handleMemoryFlip(card, item);
-                container.appendChild(card);
-            });
-        }
-
-        function handleMemoryFlip(card, item) {
-            if (card.classList.contains('flipped') || card.classList.contains('matched') || flippedMemoryCards.length === 2) return;
-
-            card.classList.add('flipped');
-            card.innerText = item.text;
-            flippedMemoryCards.push({ card, item });
-
-            if (flippedMemoryCards.length === 2) {
-                memoryMoves++;
-                document.getElementById('memoryMoves').innerText = memoryMoves;
-
-                if (flippedMemoryCards[0].item.id === flippedMemoryCards[1].item.id) {
-                    flippedMemoryCards[0].card.classList.add('matched');
-                    flippedMemoryCards[1].card.classList.add('matched');
-                    memoryScore += 10;
-                    document.getElementById('memoryScore').innerText = memoryScore;
-                    flippedMemoryCards = [];
-                } else {
-                    setTimeout(() => {
-                        flippedMemoryCards[0].card.classList.remove('flipped');
-                        flippedMemoryCards[1].card.classList.remove('flipped');
-                        flippedMemoryCards[0].card.innerText = '?';
-                        flippedMemoryCards[1].card.innerText = '?';
-                        flippedMemoryCards = [];
-                    }, 1000);
-                }
-            }
-        }
-
-        // 7. HANZI WRITING (HANZI WRITER API)
-        function renderWriting() {
-            const container = document.getElementById('writerContainer');
-            container.innerHTML = '';
-
-            keyHanzi.forEach((char, index) => {
-                const box = document.createElement('div');
-                box.className = 'writer-box';
-                box.innerHTML = `
-                    <div id="target-${index}" class="char-target"></div>
-                    <div><b>Chữ: ${char}</b></div>
-                    <button class="btn" style="padding:4px 8px; font-size:0.8rem;" onclick="animateChar(${index})">Mô phỏng</button>
-                    <button class="btn btn-secondary" style="padding:4px 8px; font-size:0.8rem;" onclick="quizChar(${index})">Luyện tập</button>
-                `;
-                container.appendChild(box);
-
-                setTimeout(() => {
-                    window[`writer_${index}`] = HanziWriter.create(`target-${index}`, char, {
-                        width: 150,
-                        height: 150,
-                        padding: 5,
-                        showOutline: true,
-                        strokeColor: '#c0392b'
-                    });
-                }, 100);
-            });
-        }
-
-        function animateChar(index) {
-            if (window[`writer_${index}`]) {
-                window[`writer_${index}`].animateCharacter();
-            }
-        }
-
-        function quizChar(index) {
-            if (window[`writer_${index}`]) {
-                window[`writer_${index}`].quiz();
-            }
-        }
-
-        // 8. LISTENING
-        function renderListening() {
-            const container = document.getElementById('listeningContainer');
-            container.innerHTML = '';
-
-            dialogueData.slice(0, 4).forEach((item, index) => {
-                const div = document.createElement('div');
-                div.className = 'quiz-item';
-                div.innerHTML = `
-                    <p><b>Câu ${index + 1}:</b> Nghe câu sau và chọn đáp án đúng:</p>
-                    <button class="btn" style="margin: 10px 0;" onclick="speakText('${item.chinese}')">🔊 Phát âm câu ${index + 1}</button>
-                    <div class="quiz-option" onclick="checkListeningAnswer(this, true)">A. ${item.vietnamese}</div>
-                    <div class="quiz-option" onclick="checkListeningAnswer(this, false)">B. Phương án sai 1</div>
-                    <div class="quiz-option" onclick="checkListeningAnswer(this, false)">C. Phương án sai 2</div>
-                `;
-                container.appendChild(div);
-            });
-        }
-
-        function checkListeningAnswer(el, isCorrect) {
-            if (isCorrect) {
-                el.classList.add('correct');
-            } else {
-                el.classList.add('incorrect');
-            }
-        }
-
-        // 9. QUIZ
-        function renderQuiz() {
-            const container = document.getElementById('quizContainer');
-            container.innerHTML = '';
-
-            quizData.forEach((q, qIndex) => {
-                const div = document.createElement('div');
-                div.className = 'quiz-item';
-                let optionsHTML = '';
-                q.options.forEach((opt, optIndex) => {
-                    optionsHTML += `<div class="quiz-option" onclick="selectQuizOption(${qIndex}, ${optIndex}, this)">${opt}</div>`;
-                });
-
-                div.innerHTML = `
-                    <p><b>${q.q}</b></p>
-                    ${optionsHTML}
-                    <div id="quiz-explain-${qIndex}" style="display:none; margin-top:8px; font-size:0.9rem; color:var(--primary);">
-                        <b>Giải thích:</b> ${q.explain}
-                    </div>
-                `;
-                container.appendChild(div);
-            });
-        }
-
-        let userQuizAnswers = {};
-
-        function selectQuizOption(qIndex, optIndex, element) {
-            const parent = element.parentElement;
-            parent.querySelectorAll('.quiz-option').forEach(e => e.style.borderColor = 'var(--border-color)');
-            element.style.borderColor = 'var(--primary)';
-            userQuizAnswers[qIndex] = optIndex;
-        }
-
-        function checkQuizResults() {
-            let correctCount = 0;
-            quizData.forEach((q, qIndex) => {
-                const explainEl = document.getElementById(`quiz-explain-${qIndex}`);
-                explainEl.style.display = 'block';
-
-                const options = document.querySelectorAll(`#quizContainer .quiz-item:nth-child(${qIndex + 1}) .quiz-option`);
-                options.forEach((opt, optIndex) => {
-                    if (optIndex === q.correct) {
-                        opt.classList.add('correct');
-                    }
-                    if (userQuizAnswers[qIndex] === optIndex && optIndex !== q.correct) {
-                        opt.classList.add('incorrect');
-                    }
-                });
-
-                if (userQuizAnswers[qIndex] === q.correct) {
-                    correctCount++;
-                }
-            });
-
-            updateStats(correctCount, Object.keys(userQuizAnswers).length);
-            alert(`Bạn đã hoàn thành bài tập!\nSố câu đúng: ${correctCount}/${quizData.length}`);
-        }
-
-        // 10. STATISTICS
-        function updateStats(quizCorrect = 0, quizDone = 0) {
-            document.getElementById('statTotalVocab').innerText = vocabularyData.length;
-            document.getElementById('statQuizDone').innerText = `${quizDone} / ${quizData.length}`;
-            document.getElementById('statQuizCorrect').innerText = quizCorrect;
-            
-            const accuracy = quizDone > 0 ? Math.round((quizCorrect / quizDone) * 100) : 0;
-            document.getElementById('statAccuracy').innerText = `${accuracy}%`;
-
-            const mainProgress = (quizDone / quizData.length) * 100;
-            document.getElementById('mainProgressBar').style.width = `${mainProgress}%`;
-        }
-
-        // SPEECH SYNTHESIS
-        function speakText(text) {
-            if ('speechSynthesis' in window) {
-                const utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = 'zh-CN';
-                utterance.rate = 0.8;
-                window.speechSynthesis.speak(utterance);
-            } else {
-                alert("Trình duyệt của bạn không hỗ trợ tính năng phát âm Web Speech API.");
-            }
-        }
-    </script>
+    // 10. UPDATE STATS
+    function updateStats() {
+      document.getElementById('statTotal').innerText = globalStats.total;
+      document.getElementById('statDone').innerText = globalStats.done;
+      const acc = globalStats.done > 0 ? Math.round((globalStats.correct / globalStats.done) * 100) : 0;
+      document.getElementById('statAcc').innerText = acc + "%";
+      document.getElementById('globalProgress').style.width = Math.min(100, Math.round((globalStats.done / globalStats.total) * 100)) + "%";
+    }
+  </script>
 </body>
 </html>
